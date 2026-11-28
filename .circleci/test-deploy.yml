@@ -252,14 +252,18 @@ workflows:
           matrix:
             alias: install_chrome_for_testing
             parameters:
-              executor: [cimg-base, linux, macos]
+              executor: [cimg-base, linux, linux-arm, macos]
               version: ["latest", "147.0.7727.56"]
+            # Chrome for Testing has published linux-arm64 builds only since 153.0.8001.0
+            exclude:
+              - executor: linux-arm
+                version: "147.0.7727.56"
       - int-chrome-for-testing-no-args:
           name: install_chrome_for_testing_no_args-<<matrix.executor>>
           matrix:
             alias: install_chrome_for_testing_no_args
             parameters:
-              executor: [cimg-base, linux, macos]
+              executor: [cimg-base, linux, linux-arm, macos]
       - orb-tools/pack:
           filters: *filters
       # This matrix job can likely replace the several others above in the future
@@ -319,4 +323,9 @@ executors:
   linux:
     machine:
       image: ubuntu-2204:2024.08.1
+    shell: bash -eox pipefail
+  linux-arm:
+    machine:
+      image: ubuntu-2204:2024.08.1
+    resource_class: arm.medium
     shell: bash -eox pipefail
